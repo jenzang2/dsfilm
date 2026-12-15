@@ -67,10 +67,11 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 .pv-header-line { width: 100%; height: 2px; background: var(--pv); margin: 5px 0 10px 0; }
 
 .pv-info-right { margin-bottom: 1.5rem; }
-.pv-co-head { display: flex; justify-content: flex-end; align-items: flex-start; gap: 12px; }
+/* 회사 정보는 오른쪽 끝에 붙이고, 도장은 글자 위에 겹쳐 실제 날인처럼 보이게 한다 */
+.pv-co-head { position: relative; text-align: right; }
 .pv-co-text { text-align: right; }
 .pv-co-row { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 6px; }
-.pv-stamp-area { flex: 0 0 62px; width: 62px; height: 62px; pointer-events: none; margin-top: -6px; }
+.pv-stamp-area { position: absolute; right: -2px; top: -18px; width: 62px; height: 62px; pointer-events: none; z-index: 2; }
 .pv-stamp-area:empty { display: none; }
 .pv-stamp-area img { width: 100%; height: 100%; opacity: 0.85; }
 .pv-co-details { font-size: 10.5px; color: #444; line-height: 1.6; text-align: right; }
@@ -147,7 +148,7 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 
 /* 거래명세서: 공급자 / 공급받는자 두 칸 박스 */
 .pv-tx-head { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; margin: 6px 0 14px; }
-.pv-tx-box { border: 1.5px solid var(--pv); display: flex; flex-direction: column; }
+.pv-tx-box { border: 1.5px solid var(--pv); display: flex; flex-direction: column; position: relative; }
 .pv-tx-box-title { background: var(--pv); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; padding: 4px 8px; text-align: center; }
 .pv-tx-body { padding: 8px 9px; font-size: 10.5px; line-height: 1.62; flex: 1; display: flex; gap: 8px; align-items: flex-start; }
 .pv-tx-main { flex: 1; min-width: 0; }
@@ -155,7 +156,7 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 .pv-tx-label { flex: 0 0 52px; color: #555; white-space: nowrap; }
 .pv-tx-val { flex: 1; min-width: 0; color: #111; word-break: break-all; font-weight: 500; }
 .pv-tx-val.empty { color: #bbb; }
-.pv-tx-stamp { flex: 0 0 58px; width: 58px; height: 58px; pointer-events: none; }
+.pv-tx-stamp { position: absolute; right: 4px; top: 32px; width: 56px; height: 56px; pointer-events: none; z-index: 2; }
 .pv-tx-stamp:empty { display: none; }
 .pv-tx-stamp img { width: 100%; height: 100%; opacity: .85; }
 
@@ -537,7 +538,6 @@ window.deleteQuote = async function(id){
         <div class="pv-statement">
           <div class="pv-st-stmt">위와 같이 거래하였음을 증명합니다.</div>
           <div class="pv-st-date" id="pv-st-date"></div>
-          <div class="pv-st-sign">공급자 : <span id="pv-st-co">덕선필름</span><span class="pv-st-seal">(인)</span></div>
         </div>
         
         <div id="pv-note-wrap" style="margin-bottom:15px;"></div>
@@ -705,7 +705,6 @@ function livePreview(){
     g('pv-tx-total').innerText = fmt(subtotal + tax) + ' 원';
 
     g('pv-st-date').innerText = korDate(g('q_date').value);
-    g('pv-st-co').innerText = s.name || '덕선필름';
 
     g('pv-note-wrap').innerHTML = g('q_note').value ? `<div class="pv-note-box"><div class="pv-note-label">[비고]</div><div class="pv-note-content">${esc(g('q_note').value)}</div></div>` : '';
     g('pv-ft-bank').innerText = s.bank || '';
