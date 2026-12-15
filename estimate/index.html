@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="dynamic-title">견적서_덕선필름</title>
+<meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -64,9 +65,12 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 .pv-main-title { font-family: 'Noto Serif KR', serif; font-size: 38px; font-weight: 700; color: var(--pv); letter-spacing: 15px; text-align: left; }
 .pv-header-line { width: 100%; height: 2px; background: var(--pv); margin: 5px 0 10px 0; }
 
-.pv-info-right { text-align: right; margin-bottom: 1.5rem; }
-.pv-co-row { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 6px; position: relative; display: inline-block; padding-right: 35px; }
-.pv-stamp-area { position: absolute; right: -15px; top: -24px; width: 62px; height: 62px; pointer-events: none; }
+.pv-info-right { margin-bottom: 1.5rem; }
+.pv-co-head { display: flex; justify-content: flex-end; align-items: flex-start; gap: 12px; }
+.pv-co-text { text-align: right; }
+.pv-co-row { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 6px; }
+.pv-stamp-area { flex: 0 0 62px; width: 62px; height: 62px; pointer-events: none; margin-top: -6px; }
+.pv-stamp-area:empty { display: none; }
 .pv-stamp-area img { width: 100%; height: 100%; opacity: 0.85; }
 .pv-co-details { font-size: 10.5px; color: #444; line-height: 1.6; text-align: right; }
 
@@ -130,6 +134,19 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 .stamp-toggle-row input[type="checkbox"] { width: auto; transform: scale(1.2); cursor: pointer; }
 .stamp-toggle-row label { margin: 0; cursor: pointer; font-size: 12px; color: var(--text); }
 
+/* 모바일: 편집/미리보기를 위아래로 쌓고 가로 스크롤 허용 */
+@media screen and (max-width: 900px) {
+  body { overflow: auto; height: auto; }
+  .app-header { height: auto; min-height: 52px; padding: 8px 1rem; flex-wrap: wrap; gap: 6px; }
+  .app-header h1 { font-size: 14px; }
+  .header-actions { flex-wrap: wrap; }
+  .tabs { overflow-x: auto; padding: 0 .5rem; }
+  .split-container { flex-direction: column; height: auto; }
+  #editor-side { width: 100% !important; min-width: 0; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 1rem; }
+  #resizer { display: none; }
+  #preview-side { flex: none; width: 100%; padding: 1rem; justify-content: flex-start; overflow-x: auto; }
+}
+
 @media print {
   @page { margin: 0; size: A4; }
   body { overflow: visible; background: #fff; }
@@ -192,7 +209,11 @@ window.loadSettings = async function(){
 
     g('pv-s-name').innerText = s.name || '덕선필름';
     g('pv-s-rep').innerText = s.rep || '주선영';
-    g('pv-s-details').innerHTML = `사업자번호: ${s.num || ''}<br>업태: ${s.t1 || ''} | 종목: ${s.t2 || ''}<br>${s.addr || ''} | ${s.tel || ''}`;
+    g('pv-s-details').innerHTML = [
+        `사업자번호: ${esc(s.num || '')}`,
+        `${esc(s.t1 || '')} | ${esc(s.t2 || '')}`,
+        `${esc(s.addr || '')} | ${esc(s.tel || '')}`
+    ].join('<br>');
     g('s_name').value = s.name||''; g('s_rep').value = s.rep||''; g('s_tel').value = s.tel||'';
     g('s_email').value = s.email||''; g('s_bank').value = s.bank||'';
     g('s_num').value = s.num||''; g('s_addr').value = s.addr||''; g('s_t1').value = s.t1||''; g('s_t2').value = s.t2||'';
@@ -239,8 +260,8 @@ window.renderSavedList = async function(){
             item.className = 'list-item';
             item.innerHTML = `
                 <div class="list-info">
-                    <b>${qu.client || '거래처명 없음'} — ${qu.title || '제목 없음'}</b>
-                    <small>저장: ${qu.saveTime || qu.date} | No.${qu.no || '-'}</small>
+                    <b>${esc(qu.client) || '거래처명 없음'} — ${esc(qu.title) || '제목 없음'}</b>
+                    <small>저장: ${esc(qu.saveTime || qu.date)} | No.${esc(qu.no || '-')}</small>
                 </div>
                 <div class="list-actions">
                     <button class="btn btn-accent" style="padding:5px 12px;" onclick="loadQuote('${docSnap.id}')">수정</button>
@@ -382,8 +403,13 @@ window.deleteQuote = async function(id){
         <div class="pv-main-title">견 적 서</div>
         <div class="pv-header-line"></div>
         <div class="pv-info-right">
-          <div class="pv-co-row"><span id="pv-s-name">덕선기획</span> | 대표 <span id="pv-s-rep">주선영</span><div class="pv-stamp-area" id="pv-stamp-area"></div></div>
-          <div class="pv-co-details" id="pv-s-details"></div>
+          <div class="pv-co-head">
+            <div class="pv-co-text">
+              <div class="pv-co-row"><span id="pv-s-name">덕선기획</span> | 대표 <span id="pv-s-rep">주선영</span></div>
+              <div class="pv-co-details" id="pv-s-details"></div>
+            </div>
+            <div class="pv-stamp-area" id="pv-stamp-area"></div>
+          </div>
         </div>
         <div class="pv-meta-section">
           <div class="pv-client-box"><div style="font-size:9px; font-weight:700; color:var(--pv); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">수신</div><div class="pv-client-name"><span id="pv-c-name">거래처명</span></div><div id="pv-c-rep" style="font-weight:600; margin:4px 0;"></div><div id="pv-c-sub" style="font-size:11px; color:#666; white-space:pre-wrap;"></div></div>
@@ -418,11 +444,14 @@ window.deleteQuote = async function(id){
 <script>
 const g=id=>document.getElementById(id);
 const fmt=n=>Math.round(n||0).toLocaleString();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 오늘 날짜(로컬 시간 기준, YYYY-MM-DD) — UTC 기준이면 오전 9시 이전에 하루 전 날짜가 찍힘 */
+const todayLocal=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;};
 let currentItems = [];
 let editingId = null;
 
 window.onload = () => {
-    g('q_date').value = new Date().toISOString().substring(0, 10);
+    g('q_date').value = todayLocal();
     loadSettings();
     if (currentItems.length === 0) addItem({name:'홍보영상 제작', spec:'기획/촬영/편집 포함', qty:'', price:''});
     updateScale();
@@ -435,10 +464,10 @@ function renderItems(){
     const b = g('items-body'); b.innerHTML = '';
     currentItems.forEach((it, i) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td style="padding:2px"><input type="text" value="${it.name}" placeholder="품목" oninput="currentItems[${i}].name=this.value;livePreview()"></td>
-            <td style="padding:2px"><input type="text" value="${it.spec}" placeholder="상세" oninput="currentItems[${i}].spec=this.value;livePreview()"></td>
-            <td style="padding:2px"><input type="text" value="${it.qty}" placeholder="수량" style="width:50px" oninput="currentItems[${i}].qty=this.value;livePreview()"></td>
-            <td style="padding:2px"><input type="text" value="${it.price}" placeholder="단가" oninput="currentItems[${i}].price=this.value;livePreview()"></td>
+        tr.innerHTML = `<td style="padding:2px"><input type="text" value="${esc(it.name)}" placeholder="품목" oninput="currentItems[${i}].name=this.value;livePreview()"></td>
+            <td style="padding:2px"><input type="text" value="${esc(it.spec)}" placeholder="상세" oninput="currentItems[${i}].spec=this.value;livePreview()"></td>
+            <td style="padding:2px"><input type="text" value="${esc(it.qty)}" placeholder="수량" style="width:50px" oninput="currentItems[${i}].qty=this.value;livePreview()"></td>
+            <td style="padding:2px"><input type="text" value="${esc(it.price)}" placeholder="단가" oninput="currentItems[${i}].price=this.value;livePreview()"></td>
             <td style="padding:2px"><button style="border:none; background:none; color:red; cursor:pointer;" onclick="currentItems.splice(${i},1);renderItems();livePreview()">×</button></td>`;
         b.appendChild(tr);
     });
@@ -462,8 +491,8 @@ function livePreview(){
         const nQty = parseFloat(it.qty) || 0;
         const nPrice = parseFloat(it.price) || 0;
         const lineTotal = nQty * nPrice;
-        if(it.name) subtotal += lineTotal;
-        tr.innerHTML = `<td align="center">${it.name ? i+1 : ''}</td><td>${it.name}</td><td>${it.spec}</td><td align="center">${it.qty}</td><td align="right">${it.price ? fmt(nPrice) : ''}</td><td align="right">${lineTotal ? fmt(lineTotal) : ''}</td>`;
+        if(nQty || nPrice) subtotal += lineTotal;
+        tr.innerHTML = `<td align="center">${it.name ? i+1 : ''}</td><td>${esc(it.name)}</td><td>${esc(it.spec)}</td><td align="center">${esc(it.qty)}</td><td align="right">${it.price ? fmt(nPrice) : ''}</td><td align="right">${lineTotal ? fmt(lineTotal) : ''}</td>`;
         pvBody.appendChild(tr);
     });
     applyRowDensity(currentItems.length);
@@ -471,7 +500,7 @@ function livePreview(){
     g('pv-subtotal').innerText = fmt(subtotal) + ' 원';
     g('pv-tax').innerText = fmt(subtotal * 0.1) + ' 원';
     g('pv-total').innerText = fmt(subtotal * 1.1) + ' 원';
-    g('pv-note-wrap').innerHTML = g('q_note').value ? `<div class="pv-note-box"><div class="pv-note-label">[비고]</div><div class="pv-note-content">${g('q_note').value}</div></div>` : '';
+    g('pv-note-wrap').innerHTML = g('q_note').value ? `<div class="pv-note-box"><div class="pv-note-label">[비고]</div><div class="pv-note-content">${esc(g('q_note').value)}</div></div>` : '';
     g('pv-ft-bank').innerText = s.bank || '';
     g('pv-ft-email').innerText = s.email || '';
 }
