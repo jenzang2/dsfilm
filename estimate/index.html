@@ -147,7 +147,20 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
   #preview-side { flex: none; width: 100%; padding: 1rem; justify-content: flex-start; overflow-x: auto; }
 }
 
+/* 로그인 게이트 */
+#auth-overlay { position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center;
+  background: rgba(30,58,47,.94); }
+.auth-card { background: var(--surface); width: 320px; max-width: 90vw; padding: 1.8rem; border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0,0,0,.28); }
+.auth-card h2 { font-size: 16px; color: var(--accent); margin-bottom: 4px; }
+.auth-card p { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+.auth-card input { margin-bottom: 10px; }
+.auth-card .btn { width: 100%; padding: 10px; }
+#login-msg { font-size: 12px; color: #c62828; margin-top: 8px; min-height: 16px; line-height: 1.4; }
+#auth-user { font-size: 11px; color: rgba(255,255,255,.75); align-self: center; }
+
 @media print {
+  #auth-overlay { display: none !important; }
   @page { margin: 0; size: A4; }
   body { overflow: visible; background: #fff; }
   .app-header, .tabs, #resizer, #editor-side { display: none !important; }
@@ -159,6 +172,7 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCHe4_wr2Q1ph3bC6eRGieIOotw8e1vZ_o",
@@ -171,6 +185,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 const COL = 'estimates';
 const SETTINGS_DOC = doc(db, 'config', 'company');
 
@@ -288,6 +303,39 @@ window.loadQuote = async function(id){
     } catch(e) { alert('불러오기 실패: ' + e.message); }
 };
 
+/* 로그인 게이트 — Firestore 규칙도 로그인한 관리자만 허용하도록 잠급니다(firestore.rules) */
+window.signInAdmin = async function(){
+    const email = g('login-email').value.trim();
+    const pw = g('login-pw').value;
+    const msg = g('login-msg');
+    msg.textContent = '';
+    try {
+        await signInWithEmailAndPassword(auth, email, pw);
+    } catch(err) {
+        const map = {
+            'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않습니다.',
+            'auth/user-not-found': '등록되지 않은 계정입니다.',
+            'auth/wrong-password': '비밀번호가 맞지 않습니다.',
+            'auth/too-many-requests': '시도가 너무 많습니다. 잠시 후 다시 시도하세요.',
+            'auth/operation-not-allowed': 'Firebase 콘솔에서 이메일/비밀번호 로그인을 켜야 합니다.',
+            'auth/network-request-failed': '네트워크 오류입니다. 다시 시도하세요.'
+        };
+        msg.textContent = map[err.code] || ('로그인 실패: ' + (err.code || err.message));
+    }
+};
+window.signOutAdmin = async function(){
+    try { await signOut(auth); } catch(e) {}
+};
+onAuthStateChanged(auth, user => {
+    window.currentUser = user;
+    g('auth-overlay').style.display = user ? 'none' : 'flex';
+    g('auth-user').textContent = user ? user.email : '';
+    if (user) {
+        loadSettings();
+        renderSavedList();
+    }
+});
+
 window.deleteQuote = async function(id){
     if(confirm('정말 이 견적서를 삭제하시겠습니까?')){
         try {
@@ -300,12 +348,26 @@ window.deleteQuote = async function(id){
 </head>
 <body>
 
+<div id="auth-overlay">
+  <div class="auth-card">
+    <h2>덕선필름 견적 시스템</h2>
+    <p>관리자 계정으로 로그인하세요.</p>
+    <input id="login-email" type="email" placeholder="이메일" autocomplete="username">
+    <input id="login-pw" type="password" placeholder="비밀번호" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter'){signInAdmin();}">
+    <button class="btn btn-accent" onclick="signInAdmin()">로그인</button>
+    <div id="login-msg"></div>
+  </div>
+</div>
+
 <header class="app-header">
   <h1>덕선필름 견적 시스템</h1>
   <div class="header-actions">
+    <span id="auth-user"></span>
     <button class="hbtn" onclick="newQuote()">새 견적</button>
     <button class="hbtn" onclick="saveQuote()">💾 견적 저장</button>
     <button class="hbtn" style="background:#fff; color:var(--accent)" onclick="updateTitleAndPrint()">🖨 PDF 저장 / 인쇄</button>
+    <button class="hbtn" onclick="signOutAdmin()">로그아웃</button>
   </div>
 </header>
 
