@@ -63,7 +63,12 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
   box-shadow: 0 0 20px rgba(0,0,0,0.1); margin-bottom: 20px;
 }
 .pv-q-no-top { text-align: right; font-size: 11px; color: #888; height: 15px; margin-bottom: 5px; }
+.pv-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 .pv-main-title { font-family: 'Noto Serif KR', serif; font-size: 38px; font-weight: 700; color: var(--pv); letter-spacing: 15px; text-align: left; }
+/* 문서 종류 라벨 (거래명세서 전용) — 꽉 찬 면 없이 테두리만 */
+.pv-doc-tag { display: none; font-size: 9px; font-weight: 500; color: var(--pv); border: 1px solid #a9b4bd;
+  padding: 3px 8px; letter-spacing: .06em; white-space: nowrap; margin-bottom: 8px; }
+.doc-tx .pv-doc-tag { display: inline-block; }
 .pv-header-line { width: 100%; height: 2px; background: var(--pv); margin: 5px 0 10px 0; }
 
 .pv-info-right { margin-bottom: 1.5rem; }
@@ -119,6 +124,9 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 .pv-total-box { min-width: 260px; }
 .pv-total-line { display: flex; justify-content: space-between; padding: 5px 0; font-size: 11px; border-bottom: 1px solid #eee; }
 .pv-total-final { border-top: 2.5px solid var(--pv); border-bottom: none; margin-top: 5px; padding-top: 10px; font-size: 17px; font-weight: 700; color: var(--pv); }
+/* 거래명세서·산출내역서는 인쇄 안전하게 연한 바탕 + 남색 좌측 선으로 강조 */
+.doc-tx .pv-total-final, .doc-breakdown .pv-total-final { background: #f4f6f9; border-top: none;
+  border-left: 4px solid var(--pv); padding: 9px 10px; margin-top: 6px; }
 
 .pv-note-box { 
     background:#f4f6f9; padding:10px; font-size:11px; border-radius:4px; text-align:left; 
@@ -136,36 +144,108 @@ input, select, textarea { width:100%; padding:10px; border:1px solid var(--borde
 .doctype-hint { font-size: 10.5px; color: var(--text3); margin-top: 8px; line-height: 1.4; }
 
 /* 제목: 글자 수가 다른 양식은 자간을 줄여 한 줄에 담는다 */
-.pv-main-title.title-long { letter-spacing: 8px; }
+.pv-main-title.title-long { letter-spacing: 10px; }
 
 /* 양식별 표시 전환 — 한 장의 미리보기를 그대로 쓰고 보이는 부분만 바꾼다 */
-.doc-tx .pv-info-right { display: none; }
+.doc-tx .pv-info-right, .doc-breakdown .pv-info-right { display: none; }
 .doc-quote .pv-tx-head, .doc-breakdown .pv-tx-head { display: none; }
-.doc-tx .pv-meta-section { display: none; }
+.doc-tx .pv-meta-section, .doc-breakdown .pv-meta-section { display: none; }
 .doc-quote .pv-tx-totals, .doc-breakdown .pv-tx-totals,
 .doc-tx .pv-quote-totals { display: none; }
 .doc-quote .pv-statement, .doc-breakdown .pv-statement { display: none; }
+.doc-breakdown .pv-table { display: none; }
+.doc-breakdown .col-handle { display: none !important; }
+.doc-breakdown .pv-footer-wrap { display: none; }
+.pv-bd-head-block, .pv-bd-list, .pv-bd-foot { display: none; }
+.doc-breakdown .pv-bd-head-block, .doc-breakdown .pv-bd-list { display: block; }
+.doc-breakdown .pv-bd-foot { display: flex; }
+
+/* ── 산출내역서: 리스트형 ── */
+.pv-bd-sub { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 2px 0 12px; }
+.pv-bd-sub .cl { font-size: 11.5px; color: #444; }
+.pv-bd-sub .pj { font-size: 12.5px; font-weight: 700; color: #111; }
+.pv-bd-summary { display: flex; background: #f4f6f9; border-left: 4px solid var(--pv); margin-bottom: 14px; }
+.pv-bd-cell { flex: 1 1 0; min-width: 0; padding: 7px 10px; border-right: 1px solid #e4e9ef; }
+.pv-bd-cell:last-child { border-right: none; }
+.pv-bd-cell .lb { display: block; font-size: 8.5px; letter-spacing: .06em; color: #7a7f88; margin-bottom: 2px; }
+.pv-bd-cell .vl { display: block; font-size: 10.5px; font-weight: 700; color: #1b1b1b; line-height: 1.35; word-break: break-all; }
+
+.pv-bd-head { display: flex; font-size: 8.5px; color: #7a7f88; letter-spacing: .06em;
+  padding-bottom: 4px; border-bottom: 1.5px solid var(--pv); }
+.pv-bd-head .c-no { flex: 0 0 32px; text-align: center; }
+.pv-bd-head .c-main { flex: 1; }
+.pv-bd-head .c-calc { flex: 0 0 132px; text-align: right; }
+.pv-bd-head .c-amt { flex: 0 0 108px; text-align: right; }
+
+.pv-bd-row { display: flex; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid #ececec; break-inside: avoid; page-break-inside: avoid; }
+.pv-bd-no { flex: 0 0 32px; text-align: center; font-size: 9.5px; color: #8a8a8a; padding-top: 2px; }
+.pv-bd-main { flex: 1; min-width: 0; padding-right: 10px; }
+.pv-bd-name { font-size: 11.5px; font-weight: 700; color: #111; line-height: 1.3; }
+.pv-bd-spec { font-size: 9.5px; color: #7c7c7c; line-height: 1.32; margin-top: 1px; white-space: pre-wrap; }
+.pv-bd-calc { flex: 0 0 132px; text-align: right; font-size: 10px; color: #555; white-space: nowrap; padding-top: 2px; }
+.pv-bd-amt { flex: 0 0 108px; text-align: right; font-size: 11.5px; font-weight: 700; color: #111; white-space: nowrap; }
+
+/* 항목이 많을 때 단계적으로 더 조밀하게 (2단계 더) */
+.pv-bd-list.dense .pv-bd-row { padding: 4px 0; }
+.pv-bd-list.dense .pv-bd-name { font-size: 11px; }
+.pv-bd-list.dense .pv-bd-spec { font-size: 9px; }
+.pv-bd-list.dense .pv-bd-amt { font-size: 11px; }
+.pv-bd-list.xdense .pv-bd-row { padding: 3px 0; }
+.pv-bd-list.xdense .pv-bd-name { font-size: 10.5px; }
+.pv-bd-list.xdense .pv-bd-spec { font-size: 8.5px; line-height: 1.25; }
+.pv-bd-list.xdense .pv-bd-calc, .pv-bd-list.xdense .pv-bd-amt { font-size: 10px; }
+/* 가장 조밀한 두 단계는 품목명과 산출내역을 한 줄에 붙여 행 높이를 절반으로
+   (인라인 대신 flex 기준선 정렬 — 줄 상자가 부풀지 않아 행이 더 낮아진다) */
+.pv-bd-list.xdense2 .pv-bd-row { padding: 2.5px 0; }
+.pv-bd-list.xdense2 .pv-bd-main { display: flex; align-items: baseline; gap: 7px; }
+.pv-bd-list.xdense2 .pv-bd-name { font-size: 10px; }
+.pv-bd-list.xdense2 .pv-bd-spec { margin: 0; font-size: 8.5px; }
+.pv-bd-list.xdense2 .pv-bd-calc, .pv-bd-list.xdense2 .pv-bd-amt { font-size: 9.5px; }
+.pv-bd-list.xdense3 .pv-bd-row { padding: 1.5px 0; }
+.pv-bd-list.xdense3 .pv-bd-main { display: flex; align-items: baseline; gap: 6px; }
+.pv-bd-list.xdense3 .pv-bd-name { font-size: 9.5px; }
+.pv-bd-list.xdense3 .pv-bd-spec { margin: 0; font-size: 8px; }
+.pv-bd-list.xdense3 .pv-bd-calc, .pv-bd-list.xdense3 .pv-bd-amt { font-size: 9px; }
+.pv-bd-list.xdense3 .pv-bd-no { font-size: 8.5px; padding-top: 1px; }
+
+/* 조밀 모드에서 머리 띠 여백도 조금 줄인다 */
+.paper-tight .pv-bd-sub { margin: 0 0 8px; }
+.paper-tight .pv-bd-summary { margin-bottom: 9px; }
+.paper-tight .pv-bd-cell { padding: 5px 9px; }
+
+/* 산출내역서 하단 회사 정보 + 도장 */
+.pv-bd-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid #ccc; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.pv-bd-co { font-size: 9.5px; color: #444; line-height: 1.7; }
+.pv-bd-co b { color: #111; font-size: 10.5px; }
+.pv-bd-stamp { flex: 0 0 56px; width: 56px; height: 56px; margin-bottom: 2px; }
+.pv-bd-stamp:empty { display: none; }
+.pv-bd-stamp img { width: 100%; height: 100%; opacity: .9; }
 
 /* 거래명세서: 공급자 / 공급받는자 두 칸 박스 */
 .pv-tx-head { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; margin: 6px 0 14px; }
-.pv-tx-box { border: 1.5px solid var(--pv); display: flex; flex-direction: column; position: relative; }
-.pv-tx-box-title { background: var(--pv); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; padding: 4px 8px; text-align: center; }
+.pv-tx-box { border: 1px solid #d6d2c7; background: #fff; display: flex; flex-direction: column; position: relative; }
+.pv-tx-box-title { background: #f2f0ea; color: var(--pv); border-bottom: 1px solid #e2ded3;
+  font-size: 9.5px; font-weight: 700; letter-spacing: .16em; padding: 5px 9px; text-align: left; }
 .pv-tx-body { padding: 8px 9px; font-size: 10.5px; line-height: 1.62; flex: 1; display: flex; gap: 8px; align-items: flex-start; }
 .pv-tx-main { flex: 1; min-width: 0; }
 .pv-tx-line { display: flex; gap: 6px; }
 .pv-tx-label { flex: 0 0 52px; color: #555; white-space: nowrap; }
 .pv-tx-val { flex: 1; min-width: 0; color: #111; word-break: break-all; font-weight: 500; }
 .pv-tx-val.empty { color: #bbb; }
-.pv-tx-stamp { position: absolute; right: 4px; top: 32px; width: 56px; height: 56px; pointer-events: none; z-index: 2; }
+.pv-tx-stamp { position: absolute; right: 6px; top: 40px; width: 54px; height: 54px; pointer-events: none; z-index: 2; }
 .pv-tx-stamp:empty { display: none; }
 .pv-tx-stamp img { width: 100%; height: 100%; opacity: .85; }
 
+/* 거래명세서: 표 헤더는 인쇄에서 얼룩지지 않도록 연한 회색 바탕 + 남색 글씨 */
+.doc-tx .pv-tx-box:first-child .pv-tx-main { padding-right: 56px; }  /* 도장 자리 확보 */
+.doc-tx .pv-table th { background: #f2f0ea; color: var(--pv); font-weight: 700;
+  border-top: 1px solid #d6d2c7; border-bottom: 1px solid #d6d2c7; }
+.doc-tx .col-handle::after { background: rgba(26,58,107,.16); }
+
 /* 거래명세서: 거래 사실 증명 문구 */
-.pv-statement { text-align: center; margin: 14px 0 4px; }
-.pv-st-stmt { font-size: 11.5px; font-weight: 500; color: #111; margin-bottom: 11px; letter-spacing: .02em; }
-.pv-st-date { font-size: 12px; font-weight: 600; margin-bottom: 9px; }
-.pv-st-sign { font-size: 12px; font-weight: 700; color: #111; }
-.pv-st-sign .pv-st-seal { font-weight: 400; color: #444; margin-left: 4px; }
+.pv-statement { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 6px; }
+.pv-st-stmt { font-size: 11.5px; font-weight: 500; color: #111; letter-spacing: .02em; }
+.pv-st-date { font-size: 12px; font-weight: 600; color: #111; }
 
 .pv-footer-wrap { margin-top: auto; padding-top: 10px; border-top: 1px solid #ccc; width: 100%; }
 .pv-footer-grid { display: flex; align-items: center; justify-content: space-between; width: 100%; }
@@ -476,7 +556,10 @@ window.deleteQuote = async function(id){
     <div class="preview-paper-container" id="paper-scale">
       <div class="preview-paper doc-quote" id="main-paper">
         <div class="pv-q-no-top" id="pv-q-no"></div>
-        <div class="pv-main-title" id="pv-main-title">견 적 서</div>
+        <div class="pv-title-row">
+          <div class="pv-main-title" id="pv-main-title">견 적 서</div>
+          <div class="pv-doc-tag" id="pv-doc-tag">공급받는자 보관용</div>
+        </div>
         <div class="pv-header-line"></div>
         <div class="pv-info-right">
           <div class="pv-co-head">
@@ -526,6 +609,29 @@ window.deleteQuote = async function(id){
             <div class="pv-summary-line"><span>유효</span><b id="pv-q-valid"></b></div>
           </div>
         </div>
+        <div class="pv-bd-head-block" id="pv-bd-head-block">
+          <div class="pv-bd-sub">
+            <span class="cl" id="pv-bd-client"></span>
+            <span class="pj" id="pv-bd-proj"></span>
+          </div>
+          <div class="pv-bd-summary">
+            <div class="pv-bd-cell"><span class="lb">프로젝트</span><span class="vl" id="pv-bd-title"></span></div>
+            <div class="pv-bd-cell"><span class="lb">견적일자</span><span class="vl" id="pv-bd-date"></span></div>
+            <div class="pv-bd-cell"><span class="lb">납부방법</span><span class="vl" id="pv-bd-pay"></span></div>
+            <div class="pv-bd-cell"><span class="lb">유효기간</span><span class="vl" id="pv-bd-valid"></span></div>
+          </div>
+        </div>
+
+        <div class="pv-bd-list" id="pv-bd-list">
+          <div class="pv-bd-head">
+            <div class="c-no">No</div>
+            <div class="c-main">품목 / 산출내역</div>
+            <div class="c-calc">수량 × 단가</div>
+            <div class="c-amt">금액</div>
+          </div>
+          <div id="pv-bd-rows"></div>
+        </div>
+
         <table class="pv-table" id="pv-table">
           <colgroup id="pv-colgroup"><col><col><col><col><col><col></colgroup>
           <thead><tr><th>No</th><th>품목명</th><th>상세내용</th><th>수량</th><th>단가</th><th>금액</th></tr></thead>
@@ -541,6 +647,11 @@ window.deleteQuote = async function(id){
         </div>
         
         <div id="pv-note-wrap" style="margin-bottom:15px;"></div>
+
+        <div class="pv-bd-foot" id="pv-bd-foot">
+          <div class="pv-bd-co" id="pv-bd-co"></div>
+          <div class="pv-bd-stamp" id="pv-bd-stamp"></div>
+        </div>
 
         <div class="pv-footer-wrap">
             <div class="pv-footer-grid">
@@ -662,7 +773,8 @@ function livePreview(){
     g('pv-q-title').innerText = g('q_title').value || '';
     g('pv-q-no').innerText = g('q_no').value ? `No. ${g('q_no').value}` : '';
     g('pv-q-date').innerText = g('q_date').value;
-    g('pv-q-pay').innerText = g('q_pay').value === 'custom' ? g('q_pay_custom').value : g('q_pay').value;
+    const payText = g('q_pay').value === 'custom' ? g('q_pay_custom').value : g('q_pay').value;
+    g('pv-q-pay').innerText = payText;
     g('pv-q-valid').innerText = g('q_valid').value;
 
     /* 거래명세서 머리 — 공급자(회사정보) / 공급받는자(수신처) */
@@ -680,6 +792,7 @@ function livePreview(){
 
     const pvBody = g('pv-items-body'); pvBody.innerHTML = '';
     let subtotal = 0;
+    let bdRows = '';
     currentItems.forEach((it, i) => {
         const tr = document.createElement('tr');
         const nQty = parseFloat(it.qty) || 0;
@@ -693,7 +806,36 @@ function livePreview(){
             : `<td align="right">${lineTotal ? fmt(lineTotal) : ''}</td>`;
         tr.innerHTML = head + tail;
         pvBody.appendChild(tr);
+
+        /* 산출내역서(B안): 번호 · 품목명 + 산출내역 / 수량 × 단가 / 금액 */
+        const calc = (it.qty || it.price) ? `${esc(it.qty || '1')} × ${fmt(nPrice)}` : '';
+        bdRows += `<div class="pv-bd-row">
+            <div class="pv-bd-no">${it.name ? i+1 : ''}</div>
+            <div class="pv-bd-main">
+              <div class="pv-bd-name">${esc(it.name)}</div>${it.spec ? `<div class="pv-bd-spec">${esc(it.spec)}</div>` : ''}
+            </div>
+            <div class="pv-bd-calc">${calc}</div>
+            <div class="pv-bd-amt">${lineTotal ? fmt(lineTotal) + ' 원' : ''}</div>
+          </div>`;
     });
+    g('pv-bd-rows').innerHTML = bdRows;
+
+    /* 산출내역서 머리 띠 — 입력에 있는 값만 사용 */
+    g('pv-bd-client').textContent = clientName ? `<${clientName}>` : '';
+    g('pv-bd-proj').textContent = clientRep || '';
+    g('pv-bd-title').textContent = g('q_title').value || '';
+    g('pv-bd-date').textContent = g('q_date').value;
+    g('pv-bd-pay').textContent = payText;
+    g('pv-bd-valid').textContent = g('q_valid').value;
+
+    /* 산출내역서 하단 회사 정보 */
+    g('pv-bd-co').innerHTML = [
+        `<div><b>${esc(s.name || '덕선필름')}</b> | 대표 ${esc(s.rep || '')}</div>`,
+        `<div>사업자번호: ${esc(s.num || '')} · ${esc(s.t1 || '')} / ${esc(s.t2 || '')}</div>`,
+        `<div>${esc(s.addr || '')} · ${esc(s.tel || '')}</div>`,
+        `<div>${esc(s.bank || '')} · ${esc(s.email || '')}</div>`
+    ].join('');
+
     applyRowDensity(currentItems.length);
 
     const tax = Math.round(subtotal * 0.1);
@@ -751,17 +893,20 @@ function updateTitleAndPrint() {
 /* 항목 개수에 따라 행 높이를 단계적으로 줄여서 한 페이지에 맞춤
    — 용지의 min-height(296mm)에 걸리지 않도록 잠시 풀고 실제 내용 높이를 재서 판단한다 */
 function applyRowDensity(rowCount){
-    const paper = g('main-paper'), table = g('pv-table');
+    const paper = g('main-paper');
+    /* 표(견적서·거래명세서)와 리스트(산출내역서) 중 지금 양식의 요소에 단계를 적용 */
+    const target = (docType === 'breakdown') ? g('pv-bd-list') : g('pv-table');
     const tiers = ['', 'dense', 'xdense', 'xdense2', 'xdense3'];
     const start = rowCount > 18 ? 2 : rowCount > 12 ? 1 : 0;
     const LIMIT = 1108; /* A4 한 페이지 = 297mm ≈ 1122px, 인쇄 여유를 조금 둠 */
+    const clear = () => tiers.forEach(t => t && target.classList.remove(t));
     const prevMin = paper.style.minHeight;
     paper.style.minHeight = '0';
-    table.classList.remove('dense','xdense','xdense2','xdense3');
+    clear();
     paper.classList.remove('paper-tight');
     for(let t = start; t < tiers.length; t++){
-        table.classList.remove('dense','xdense','xdense2','xdense3');
-        if(tiers[t]) table.classList.add(tiers[t]);
+        clear();
+        if(tiers[t]) target.classList.add(tiers[t]);
         paper.classList.toggle('paper-tight', t >= 2);
         if(paper.scrollHeight <= LIMIT) break; /* 한 페이지에 다 들어오면 멈춤 */
     }
@@ -773,6 +918,8 @@ const COLW_KEY = 'ds_col_widths';
 const colWidthsKey = () => COLW_KEY + '_' + docType;
 function initColResize(){
     const table = g('pv-table');
+    /* 산출내역서는 리스트형이라 열 폭 조절 대상이 아니다 */
+    if(docType === 'breakdown'){ table.querySelectorAll('.col-handle').forEach(h => h.remove()); return; }
     const cols = [...table.querySelectorAll('colgroup col')];
     const defaults = (DOC_COLS[docType] || DOC_COLS.quote).map(c => c.w);
     let widths = JSON.parse(localStorage.getItem(colWidthsKey()) || 'null');
@@ -823,6 +970,7 @@ function refreshStamp(){
     const html = (window.saved_stamp && g('q_stamp_show').checked) ? `<img src="${window.saved_stamp}">` : '';
     g('pv-stamp-area').innerHTML = html;
     g('pv-stamp-area-tx').innerHTML = html;
+    const bs = g('pv-bd-stamp'); if(bs) bs.innerHTML = html;
 }
 function refreshLogo(){
     g('pv-footer-logo').innerHTML = window.saved_logo ? `<img src="${window.saved_logo}" class="pv-footer-logo-img">` : '';
