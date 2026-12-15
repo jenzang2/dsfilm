@@ -821,7 +821,7 @@ function livePreview(){
     g('pv-bd-rows').innerHTML = bdRows;
 
     /* 산출내역서 머리 띠 — 입력에 있는 값만 사용 */
-    g('pv-bd-client').textContent = clientName ? `<${clientName}>` : '';
+    g('pv-bd-client').textContent = clientName ? `수신  ${clientName}` : '';
     g('pv-bd-proj').textContent = clientRep || '';
     g('pv-bd-title').textContent = g('q_title').value || '';
     g('pv-bd-date').textContent = g('q_date').value;
